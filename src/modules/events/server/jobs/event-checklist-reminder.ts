@@ -37,7 +37,7 @@ export const cronJob: CronJob = {
       }
 
       const userChecklists: UserChecklistCompletion[] =
-        await getUserEventChecklists(ctx.sequelize, event)
+        await getUserEventChecklists(ctx.models, event)
       const users = await ctx.models.User.findAllActive({
         where: { id: { [Op.in]: userChecklists.map((x) => x.userId) } },
       })
