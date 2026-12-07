@@ -380,6 +380,7 @@ const adminRouter: FastifyPluginCallback = async (fastify, opts) => {
   )
 
   fastify.get('/responsible-users', async (req, reply) => {
+    req.check(Permissions.AdminList)
     const roles = appConfig.getRolesByPermission(
       Permissions.AdminReceiveNotifications
     )
