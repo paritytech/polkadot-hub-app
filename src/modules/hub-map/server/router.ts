@@ -22,7 +22,8 @@ import { Op } from 'sequelize'
 import { Event } from '#modules/events/server/models'
 import * as fp from '#shared/utils/fp'
 import { ScheduledItemType } from '../types'
-import { ROBOT_USER_ID } from '#server/constants'
+import { DATE_FORMAT, ROBOT_USER_ID } from '#server/constants'
+import { Permissions as VisitsPermissions } from '#modules/visits/permissions'
 
 const publicRouter: FastifyPluginCallback = async function (fastify, opts) {}
 
@@ -52,10 +53,22 @@ const userRouter: FastifyPluginCallback = async function (fastify, opts) {
       }>,
       reply
     ) => {
-      const { date, officeId } = req.query
+      const { officeId } = req.query
       if (!officeId) {
         return reply.throw.badParams('Missing office ID')
       }
+      req.check(VisitsPermissions.ListVisitors, officeId)
+      if (req.query.userId && req.query.userId !== req.user.id) {
+        return reply.throw.accessDenied()
+      }
+      const requestedDate = dayjs(req.query.date, DATE_FORMAT, true)
+      if (!requestedDate.isValid()) {
+        return reply.throw.badParams('Invalid date')
+      }
+      const minDate = dayjs().subtract(1, 'day').startOf('day')
+      const date = (
+        requestedDate.isBefore(minDate) ? minDate : requestedDate
+      ).format(DATE_FORMAT)
       const office = appConfig.getOfficeById(officeId)
 
       let visits = await getVisits(fastify, officeId, date, req.query.userId)
