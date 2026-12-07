@@ -28,7 +28,12 @@ class AppError extends Error {
 }
 
 export class AppConfig {
-  private superusers: Set<string> = new Set(config.superusers)
+  private superuserEmails: Set<string> = new Set(
+    config.superusers.filter((x) => x.includes('@'))
+  )
+  private superuserAddresses: Set<string> = new Set(
+    config.superusers.filter((x) => !x.includes('@'))
+  )
   private permissionsByRole!: Record<string, string[]>
   private allRoles!: UserRole[]
   private allRoleIds!: string[]
@@ -260,12 +265,12 @@ export class AppConfig {
     authAddresses: string[],
     roles: string[]
   ): PermissionsSet {
-    if (email && this.superusers.has(email)) {
+    if (email && this.superuserEmails.has(email)) {
       return new PermissionsSet(this.allPermissions)
     }
     if (authAddresses.length) {
       for (let i = 0; i < authAddresses.length; i++) {
-        if (this.superusers.has(authAddresses[i])) {
+        if (this.superuserAddresses.has(authAddresses[i])) {
           return new PermissionsSet(this.allPermissions)
         }
       }

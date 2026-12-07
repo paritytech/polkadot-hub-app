@@ -2,6 +2,7 @@ import dayjs from 'dayjs'
 import { FastifyPluginCallback, FastifyRequest } from 'fastify'
 import { Filterable, Op, QueryTypes } from 'sequelize'
 import { appConfig } from '#server/app-config'
+import { isValidSignature } from '#server/auth/providers/helper'
 import config from '#server/config'
 import {
   COUNTRIES,
@@ -499,17 +500,19 @@ const userRouter: FastifyPluginCallback = async function (fastify, opts) {
     async (
       req: FastifyRequest<{
         Params: {}
-        Body: AuthAccount
+        Body: AuthAccount & { signature: string }
       }>,
       reply
     ) => {
-      const extensionName = req.body.extensionName as string
-      const source = extensionName.replace(/ /g, '').toLowerCase()
+      const source = req.body.extensionName?.replace(/ /g, '').toLowerCase()
 
       if (!config.allowedWallets.includes(source)) {
         return reply.throw.badParams(
           'This authentication provider is not approved. Please contact administrator.'
         )
+      }
+      if (!isValidSignature(req.body.address, req.body.signature)) {
+        return reply.throw.accessDenied()
       }
       const providerAuthIds = req.user.authIds[AuthProvider.Polkadot] ?? []
       const extensionIds = providerAuthIds[source as AuthExtension] ?? []

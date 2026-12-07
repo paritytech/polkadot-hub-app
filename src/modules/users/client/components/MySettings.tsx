@@ -219,6 +219,7 @@ export const MySettings: React.FC = () => {
                     address: selectedAccount?.address,
                     name: selectedAccount?.name,
                     extensionName: selectedAccount?.source,
+                    signature,
                   })
                 } else {
                   showNotification('error while linking account', 'error')
