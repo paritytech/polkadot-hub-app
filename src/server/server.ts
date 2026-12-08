@@ -1,4 +1,5 @@
 import fastifyCookie from '@fastify/cookie'
+import fastifyHelmet from '@fastify/helmet'
 import fastifyStatic from '@fastify/static'
 // import fastifyWebsocket from '@fastify/websocket'
 import dayjs from 'dayjs'
@@ -27,6 +28,47 @@ const fastify = Fastify({ logger })
 
 // Plugins
 fastify.register(fastifyCookie)
+fastify.register(fastifyHelmet, {
+  contentSecurityPolicy: {
+    useDefaults: false,
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: [
+        "'self'",
+        "'wasm-unsafe-eval'",
+        'https://api.mapbox.com',
+        'https://cdn.jsdelivr.net/npm/d3@7',
+      ],
+      styleSrc: [
+        "'self'",
+        "'unsafe-inline'",
+        'https://fonts.googleapis.com',
+        'https://api.mapbox.com',
+      ],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+      connectSrc: [
+        "'self'",
+        'https://api.mapbox.com',
+        'https://*.tiles.mapbox.com',
+        'https://events.mapbox.com',
+        'wss://relay.walletconnect.com',
+        'wss://relay.walletconnect.org',
+        'https://explorer-api.walletconnect.com',
+      ],
+      frameSrc: [
+        'https://verify.walletconnect.com',
+        'https://verify.walletconnect.org',
+      ],
+      workerSrc: ["'self'", 'blob:'],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      formAction: ["'self'"],
+      frameAncestors: ["'none'"],
+      manifestSrc: ["'self'"],
+    },
+  },
+})
 fastify.register(fastifyStatic, {
   root: [getFilePath('config/public'), getFilePath('public')],
   decorateReply: true,
