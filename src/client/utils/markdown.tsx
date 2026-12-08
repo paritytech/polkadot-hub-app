@@ -1,3 +1,4 @@
+import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 
 marked.setOptions({
@@ -59,7 +60,9 @@ marked.use({
 })
 
 export const renderMarkdown = (markdownString: string): string =>
-  marked.parse(markdownString)
+  DOMPurify.sanitize(marked.parse(markdownString), { ADD_ATTR: ['target'] })
 
 export const renderInlineMarkdown = (markdownString: string): string =>
-  marked.parseInline(markdownString)
+  DOMPurify.sanitize(marked.parseInline(markdownString), {
+    ADD_ATTR: ['target'],
+  })
