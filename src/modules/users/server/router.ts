@@ -9,6 +9,7 @@ import {
   COUNTRY_COORDINATES,
   DATE_FORMAT,
   ADMIN_ACCESS_PERMISSION_RE,
+  SESSION_TOKEN_COOKIE_NAME,
 } from '#server/constants'
 import { AuthAccount } from '#shared/types'
 import * as fp from '#shared/utils/fp'
@@ -34,6 +35,8 @@ import {
 } from './helpers'
 
 import { Metadata } from '../metadata-schema'
+
+const LINK_SESSION_MAX_AGE_MINUTES = 10
 
 const ROLES_ALLOWED_TO_BE_ON_MAP = appConfig.getRolesByPermission(
   Permissions.UseMap
@@ -504,6 +507,21 @@ const userRouter: FastifyPluginCallback = async function (fastify, opts) {
       }>,
       reply
     ) => {
+      const session = await fastify.db.Session.findOne({
+        where: {
+          token: req.cookies[SESSION_TOKEN_COOKIE_NAME],
+          userId: req.user.id,
+        },
+      })
+      if (
+        !session ||
+        dayjs().diff(session.createdAt, 'minute', true) >
+          LINK_SESSION_MAX_AGE_MINUTES
+      ) {
+        return reply.throw.accessDenied(
+          'To link a wallet, log out and log in again. Then link the wallet in the next 10 minutes.'
+        )
+      }
       const source = req.body.extensionName?.replace(/ /g, '').toLowerCase()
 
       if (!config.allowedWallets.includes(source)) {
