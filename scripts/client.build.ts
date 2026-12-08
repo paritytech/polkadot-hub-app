@@ -125,6 +125,7 @@ function getBuildConfig(): BuildOptions {
     if (buildConfig.watch) {
       generateDynamicFiles()
       let builder = await build(getBuildConfig())
+      copyD3()
       console.log('👀 Watching client files for changes')
       watch(
         path.join(currentWorkingDir, 'src'),
@@ -156,6 +157,7 @@ function getBuildConfig(): BuildOptions {
       generateDynamicFiles()
       console.log('📦 Build bundle')
       const builder = await build(getBuildConfig())
+      copyD3()
       if (buildConfig.metafile) {
         fs.writeFileSync(
           path.join(__dirname, '../drafts/client.metafile.json'),
@@ -387,6 +389,14 @@ function generateDynamicFiles() {
   generateModulesPermissionsImport()
   generateCommonModulesTypesImport()
   generateServerModulesTypesImport()
+}
+
+function copyD3() {
+  fs.mkdirSync('./dist_client/js', { recursive: true })
+  fs.copyFileSync(
+    './node_modules/d3/dist/d3.min.js',
+    './dist_client/js/d3.min.js'
+  )
 }
 
 function writeFileSync(path, data) {

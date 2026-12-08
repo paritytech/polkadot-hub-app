@@ -93,6 +93,7 @@
     "@types/react": "^18.0.15",
     "@types/react-dom": "^18.0.6",
     "@types/react-table": "^7.7.12",
+    "d3": "7.9.2",
     "esbuild": "^0.14.48",
     "esbuild-node-tsc": "^2.0.2",
     "esbuild-runner": "^2.2.1",

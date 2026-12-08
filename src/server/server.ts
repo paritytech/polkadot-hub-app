@@ -33,12 +33,7 @@ fastify.register(fastifyHelmet, {
     useDefaults: false,
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: [
-        "'self'",
-        "'wasm-unsafe-eval'",
-        'https://api.mapbox.com',
-        'https://cdn.jsdelivr.net/npm/d3@7',
-      ],
+      scriptSrc: ["'self'", "'wasm-unsafe-eval'", 'https://api.mapbox.com'],
       styleSrc: [
         "'self'",
         "'unsafe-inline'",
