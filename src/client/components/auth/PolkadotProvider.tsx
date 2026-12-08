@@ -16,6 +16,7 @@ import {
   isWalletConnect,
   getAccountsByType,
   getWallets,
+  PENDING_WALLET_LINK_KEY,
 } from './helper'
 import { sign, verify } from '#client/utils/polkadot'
 import { safeCallbackPath } from '#shared/utils'
@@ -67,21 +68,8 @@ export const PolkadotProvider: React.FC = () => {
   const googleUrl = useMemo(() => {
     const url = new URL(providerUrls.google)
     url.searchParams.append('callbackPath', '/settings')
-    if (selectedAccount) {
-      url.searchParams.append(
-        'account',
-        JSON.stringify({
-          address: selectedAccount?.address,
-          name: selectedAccount?.name,
-          source: selectedAccount?.source,
-        })
-      )
-    }
-    if (userSignature) {
-      url.searchParams.append('signature', userSignature)
-    }
     return url.toString()
-  }, [selectedAccount, userSignature])
+  }, [])
 
   const polkadotUrl = (path: string) =>
     new URL(`${config.appHost}/auth/polkadot/${path}`).toString()
@@ -298,7 +286,18 @@ export const PolkadotProvider: React.FC = () => {
         return AuthStepsComponent.Warning({
           selectedAddress,
           onCreateNew: () => createUser(),
-          onLink: () => (window.location.href = googleUrl),
+          onLink: () => {
+            sessionStorage.setItem(
+              PENDING_WALLET_LINK_KEY,
+              JSON.stringify({
+                address: selectedAccount?.address,
+                name: selectedAccount?.name,
+                extensionName: selectedAccount?.source,
+                signature: userSignature,
+              })
+            )
+            window.location.href = googleUrl
+          },
         })
 
       case AuthSteps.BasicSetting:

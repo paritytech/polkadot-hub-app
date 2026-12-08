@@ -27,7 +27,10 @@ import config from '#client/config'
 import { DeleteUserModal } from './DeleteUserModal'
 import dayjs from 'dayjs'
 import { DATE_FORMAT_DAY_NAME } from '#client/constants'
-import { getWallets } from '#client/components/auth/helper'
+import {
+  getWallets,
+  PENDING_WALLET_LINK_KEY,
+} from '#client/components/auth/helper'
 import { formatName } from '#modules/users/shared-helpers'
 
 export const MySettings: React.FC = () => {
@@ -80,6 +83,16 @@ export const MySettings: React.FC = () => {
       setLinkedAddresses(addresses.flat())
       setLinkedAccounts(linked)
     }
+  }, [me])
+
+  useEffect(() => {
+    if (!me) return
+    const pending = sessionStorage.getItem(PENDING_WALLET_LINK_KEY)
+    if (!pending) return
+    sessionStorage.removeItem(PENDING_WALLET_LINK_KEY)
+    try {
+      updateLinked(JSON.parse(pending))
+    } catch {}
   }, [me])
 
   const authenticateWithPolkadot = async () => {
