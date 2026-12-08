@@ -8,6 +8,7 @@ import {
   linkPolkadotAccountToExistingUser,
 } from './helper'
 import { GoogleParsedStateQueryParam } from '#server/types'
+import { safeCallbackPath } from '#shared/utils'
 import { getSession } from '../helper'
 
 export const plugin: FastifyPluginCallback = async (
@@ -92,7 +93,10 @@ export const plugin: FastifyPluginCallback = async (
         if (state) {
           parsedState = JSON.parse(state)
           if (parsedState) {
-            callbackPath = parsedState.callbackPath
+            callbackPath = safeCallbackPath(
+              parsedState.callbackPath,
+              config.appHost
+            )
             if (parsedState && parsedState.account) {
               await linkPolkadotAccountToExistingUser(
                 parsedState,

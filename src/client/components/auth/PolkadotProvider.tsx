@@ -18,6 +18,7 @@ import {
   getWallets,
 } from './helper'
 import { sign, verify } from '#client/utils/polkadot'
+import { safeCallbackPath } from '#shared/utils'
 import { AuthStepsComponent } from './steps'
 import { WarningModal } from './WarningModal'
 
@@ -59,7 +60,8 @@ export const PolkadotProvider: React.FC = () => {
 
   const callbackPath = useMemo(() => {
     const currentUrl = new URL(document.location.href)
-    return currentUrl.searchParams.get('callbackPath')
+    const value = currentUrl.searchParams.get('callbackPath')
+    return value ? safeCallbackPath(value, window.location.origin) : null
   }, [document.location.href])
 
   const googleUrl = useMemo(() => {
