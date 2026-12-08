@@ -121,11 +121,6 @@ export const MySettings: React.FC = () => {
         title="Gmail"
         subtitle="Easily login using your Gmail account."
         connected={!!me?.email}
-        onConnect={() => {
-          const url = new URL(`http://127.0.0.1:3000/auth/google/login`)
-          url.searchParams.append('callbackPath', '/settings')
-          window.location.href = url.toString()
-        }}
       >
         {me?.email && (
           <P textType="additional" className="text-text-secondary mt-0">
