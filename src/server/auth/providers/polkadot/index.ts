@@ -2,25 +2,37 @@ import { appConfig } from '#server/app-config'
 import { AuthAddressPair, AuthIds, AuthProvider } from '#shared/types'
 import { FastifyInstance, FastifyPluginCallback, FastifyRequest } from 'fastify'
 import type { InjectedAccountWithMeta } from '@polkadot/extension-inject/types'
-import { getSession, getUserByProvider, isValidSignature } from '../helper'
+import {
+  createSignInMessage,
+  getSession,
+  getUserByProvider,
+  isValidSignature,
+} from '../helper'
 import { ExtensionAccount } from '#client/components/auth/helper'
 import config from '#server/config'
 
 export const plugin: FastifyPluginCallback = async (
   fastify: FastifyInstance
 ) => {
+  fastify.get('/challenge', async () => ({ message: createSignInMessage() }))
+
   fastify.post(
     '/users',
     async (
       req: FastifyRequest<{
-        Body: { selectedAccount: ExtensionAccount; signature: string }
+        Body: {
+          selectedAccount: ExtensionAccount
+          signature: string
+          message: string
+        }
       }>,
       reply
     ) => {
       const body: ExtensionAccount = req.body.selectedAccount
       const isSignatureValid = isValidSignature(
         body.address,
-        req.body.signature
+        req.body.signature,
+        req.body.message
       )
       if (!isSignatureValid) {
         return reply.throw.accessDenied()
@@ -36,7 +48,11 @@ export const plugin: FastifyPluginCallback = async (
     '/login',
     async (
       req: FastifyRequest<{
-        Body: { selectedAccount: ExtensionAccount; signature: string }
+        Body: {
+          selectedAccount: ExtensionAccount
+          signature: string
+          message: string
+        }
       }>,
       reply
     ) => {
@@ -47,7 +63,8 @@ export const plugin: FastifyPluginCallback = async (
       }
       const isSignatureValid = isValidSignature(
         body.address,
-        req.body.signature
+        req.body.signature,
+        req.body.message
       )
       if (!isSignatureValid) {
         return reply.throw.accessDenied()
@@ -68,7 +85,11 @@ export const plugin: FastifyPluginCallback = async (
     '/register',
     async (
       req: FastifyRequest<{
-        Body: { selectedAccount: ExtensionAccount; signature: string }
+        Body: {
+          selectedAccount: ExtensionAccount
+          signature: string
+          message: string
+        }
       }>,
       reply
     ) => {
@@ -81,7 +102,8 @@ export const plugin: FastifyPluginCallback = async (
 
       const isSignatureValid = isValidSignature(
         body.address,
-        req.body.signature
+        req.body.signature,
+        req.body.message
       )
       if (!isSignatureValid) {
         return reply.throw.accessDenied()

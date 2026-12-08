@@ -19,7 +19,7 @@ import {
   useUnlinkAccount,
   useUpdateLinkedAccounts,
 } from '../queries'
-import { sign, verify } from '#client/utils/polkadot'
+import { sign } from '#client/utils/polkadot'
 import { AuthAccountsLinkModal } from './AuthAccountsLinkModal'
 import { AuthAccount } from './AuthAccount'
 import { AuthAddressPair, AuthExtension } from '#shared/types'
@@ -217,26 +217,18 @@ export const MySettings: React.FC = () => {
                 return
               }
               setLoading(true)
-              const signature = await sign(
+              const signed = await sign(
                 selectedAccount.address,
                 selectedAccount.wallet.signer
               )
-              if (signature) {
-                const isSignatureValid = verify(
-                  selectedAccount.address,
-                  signature
-                )
-                if (isSignatureValid) {
-                  setShowModal(false)
-                  updateLinked({
-                    address: selectedAccount?.address,
-                    name: selectedAccount?.name,
-                    extensionName: selectedAccount?.source,
-                    signature,
-                  })
-                } else {
-                  showNotification('error while linking account', 'error')
-                }
+              if (signed) {
+                setShowModal(false)
+                updateLinked({
+                  address: selectedAccount?.address,
+                  name: selectedAccount?.name,
+                  extensionName: selectedAccount?.source,
+                  ...signed,
+                })
               }
             } catch (e: any) {
               if (e?.message === 'Cancelled') {

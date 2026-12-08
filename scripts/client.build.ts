@@ -70,9 +70,6 @@ function getBuildConfig(): BuildOptions {
       'process.env.APP_ICON': JSON.stringify(config.appIcon),
       'process.env.MAPBOX_API_KEY': JSON.stringify(process.env.MAPBOX_API_KEY),
       'process.env.ALLOWED_WALLETS': JSON.stringify(config.allowedWallets),
-      'process.env.AUTH_MESSAGE_TO_SIGN': JSON.stringify(
-        config.authMessageToSign
-      ),
       'process.env.WALLET_CONNECT_PROJECT_ID': JSON.stringify(
         config.walletConnectProjectId
       ),

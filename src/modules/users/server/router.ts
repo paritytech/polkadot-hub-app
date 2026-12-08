@@ -500,7 +500,7 @@ const userRouter: FastifyPluginCallback = async function (fastify, opts) {
     async (
       req: FastifyRequest<{
         Params: {}
-        Body: AuthAccount & { signature: string }
+        Body: AuthAccount & { signature: string; message: string }
       }>,
       reply
     ) => {
@@ -511,7 +511,13 @@ const userRouter: FastifyPluginCallback = async function (fastify, opts) {
           'This authentication provider is not approved. Please contact administrator.'
         )
       }
-      if (!isValidSignature(req.body.address, req.body.signature)) {
+      if (
+        !isValidSignature(
+          req.body.address,
+          req.body.signature,
+          req.body.message
+        )
+      ) {
         return reply.throw.accessDenied()
       }
       const providerAuthIds = req.user.authIds[AuthProvider.Polkadot] ?? []

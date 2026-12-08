@@ -1,12 +1,11 @@
-import { ApiPromise, Keyring, WsProvider } from '@polkadot/api'
+import { ApiPromise, WsProvider } from '@polkadot/api'
 import type {
   InjectedAccountWithMeta,
   InjectedExtension,
 } from '@polkadot/extension-inject/types'
 import { web3Accounts, web3Enable } from '@polkadot/extension-dapp'
 import config from '#client/config'
-import { stringToU8a } from '@polkadot/util'
-import { signatureVerify } from '@polkadot/util-crypto'
+import { api } from '#client/utils/api'
 
 /**
  * Polkadot js browser extension docs
@@ -38,39 +37,19 @@ export const enablePolkadotExtension = async (): Promise<InjectedExtension[]> =>
 export const getAccountsList = (): Promise<InjectedAccountWithMeta[]> =>
   web3Accounts()
 
-export const verify = (address: string, signature: string) => {
+export const sign = async (
+  address: string,
+  signer
+): Promise<{ signature: string; message: string } | null> => {
   try {
-    const newKeyring = new Keyring({ type: 'sr25519' })
-    const keyring = newKeyring.addFromAddress(address)
-
-    if (!config.authMessageToSign) {
-      console.log(
-        'Make sure the Shared Message is set in the .env file, set value for AUTH_MESSAGE_TO_SIGN'
-      )
-      return false
-    }
-    const messageToSign = stringToU8a(config.authMessageToSign)
-    return signatureVerify(messageToSign, signature, keyring.publicKey)
-  } catch (e) {
-    console.error(e)
-  }
-}
-
-export const sign = async (address: string, signer) => {
-  try {
-    if (!config.authMessageToSign) {
-      console.log(
-        'Make sure the Shared Message is set in the .env file, set value for AUTH_MESSAGE_TO_SIGN'
-      )
-      return null
-    }
+    const { data } = await api.get('/auth/polkadot/challenge')
     const signRaw = await signer.signRaw
     const { signature } = await signRaw({
       address: address,
-      data: config.authMessageToSign,
+      data: data.message,
       type: 'bytes',
     })
-    return signature
+    return { signature, message: data.message }
   } catch (e) {
     console.error(e)
   }

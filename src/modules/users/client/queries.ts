@@ -216,8 +216,12 @@ export const useImportTagsAdmin = (cb: () => void) =>
   )
 
 export const useUpdateLinkedAccounts = (cb: () => void) =>
-  useMutation<AxiosResponse, AxiosError, AuthAccount & { signature: string }>(
-    (data: AuthAccount & { signature: string }) =>
+  useMutation<
+    AxiosResponse,
+    AxiosError,
+    AuthAccount & { signature: string; message: string }
+  >(
+    (data: AuthAccount & { signature: string; message: string }) =>
       api.put(`/user-api/users/settings/link`, data),
     {
       onSuccess: cb,
