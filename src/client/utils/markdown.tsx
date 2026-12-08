@@ -59,10 +59,14 @@ marked.use({
   },
 })
 
+const SANITIZE_OPTIONS = {
+  ADD_ATTR: ['target'],
+  FORBID_TAGS: ['style'],
+  FORBID_ATTR: ['style'],
+}
+
 export const renderMarkdown = (markdownString: string): string =>
-  DOMPurify.sanitize(marked.parse(markdownString), { ADD_ATTR: ['target'] })
+  DOMPurify.sanitize(marked.parse(markdownString), SANITIZE_OPTIONS)
 
 export const renderInlineMarkdown = (markdownString: string): string =>
-  DOMPurify.sanitize(marked.parseInline(markdownString), {
-    ADD_ATTR: ['target'],
-  })
+  DOMPurify.sanitize(marked.parseInline(markdownString), SANITIZE_OPTIONS)
