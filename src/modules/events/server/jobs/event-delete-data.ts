@@ -11,9 +11,13 @@ export const cronJob: CronJob = {
   cron: `0 0 * * *`,
   fn: async (ctx: CronJobContext) => {
     try {
-      const users = await ctx.models.User.findAllActive({
+      // Include deleted users for 7 days, so later runs retry a failed run.
+      const users = await ctx.models.User.findAll({
         where: {
-          scheduledToDelete: { [Op.lte]: dayjs().format('YYYY-MM-DD') },
+          scheduledToDelete: {
+            [Op.gte]: dayjs().subtract(7, 'day').format('YYYY-MM-DD'),
+            [Op.lte]: dayjs().format('YYYY-MM-DD'),
+          },
         },
       })
 
@@ -45,7 +49,7 @@ export const cronJob: CronJob = {
           >
         if (futureEventApplications.length) {
           ctx.log.info(
-            `${JobName}: User ${user.id} ${user.fullName} has ${futureEventApplications.length} future event applications. `
+            `${JobName}: User ${user.id} has ${futureEventApplications.length} future event applications. `
           )
 
           // Notifications for the users who are responsible for the event
@@ -85,7 +89,7 @@ export const cronJob: CronJob = {
                     })
                   } catch (err) {
                     ctx.log.error(
-                      `${JobName}: Can't send event application deleted email notification for ${responsibleUser.email}`
+                      `${JobName}: Can't send event application deleted email notification for user ${responsibleUser.id}`
                     )
                   }
                 }

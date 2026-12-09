@@ -23,11 +23,10 @@ export const jobFactory = (): CronJob => {
           `${JobName}: Found ${users.length} users scheduled to be deleted today.`
         )
         for (const user of users) {
-          ctx.log.info(
-            `${JobName}: Anonymizing ${user.fullName} (email: ${user.email}, id: ${user.id}).`
-          )
+          ctx.log.info(`${JobName}: Anonymizing user ${user.id}.`)
           await user.anonymize()
           await ctx.models.UserTag.destroy({ where: { userId: user.id } })
+          await ctx.models.Session.destroy({ where: { userId: user.id } })
         }
       } catch (e) {
         ctx.log.error(JSON.stringify(e))

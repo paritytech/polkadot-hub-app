@@ -10,9 +10,13 @@ export const jobFactory = (): CronJob => {
     fn: async (ctx: CronJobContext) => {
       try {
         const today = dayjs().format('YYYY-MM-DD')
-        const users = await ctx.models.User.findAllActive({
+        // Include deleted users for 7 days, so later runs retry a failed run.
+        const users = await ctx.models.User.findAll({
           where: {
-            scheduledToDelete: today,
+            scheduledToDelete: {
+              [Op.gte]: dayjs().subtract(7, 'day').format('YYYY-MM-DD'),
+              [Op.lte]: today,
+            },
           },
         })
         if (!users.length) {
@@ -35,9 +39,7 @@ export const jobFactory = (): CronJob => {
               ],
             },
           })
-          ctx.log.info(
-            `${JobName}: Removed future Visit for user ${user.fullName} (id: ${user.id}).`
-          )
+          ctx.log.info(`${JobName}: Removed future Visit for user ${user.id}.`)
         }
       } catch (e) {
         ctx.log.error(JSON.stringify(e))
