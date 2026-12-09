@@ -110,7 +110,7 @@ export const YearCalendar: React.FC<Props> = (props) => {
       .text(formatMonth)
   }, [props.data])
 
-  useExternalScript('https://cdn.jsdelivr.net/npm/d3@7', render)
+  useExternalScript('/js/d3.min.js', render)
 
   return <div className={cn('overflow-x-scroll', props.className)} ref={ref} />
 }

@@ -631,11 +631,7 @@ const userRouter: FastifyPluginCallback = async function (fastify, opts) {
             },
           })
         if (eventApplicationExists) {
-          return isEventApplicationUncompleted(
-            fastify.sequelize,
-            event,
-            req.user.id
-          )
+          return isEventApplicationUncompleted(fastify.db, event, req.user.id)
         }
         return false
       })
@@ -1270,6 +1266,7 @@ const adminRouter: FastifyPluginCallback = async function (fastify, opts) {
   )
 
   fastify.get('/responsible-users', async (req, reply) => {
+    req.check(Permissions.AdminList)
     const roles = appConfig.getRolesByPermission(
       Permissions.AdminReceiveNotifications
     )

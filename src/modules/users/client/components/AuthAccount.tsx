@@ -13,9 +13,10 @@ export const AuthAccount = ({
   title: string
   subtitle: string
   connected: boolean
-  onConnect: () => void
+  onConnect?: () => void
   children: React.ReactNode
 }) => {
+  const showButton = connected || !!onConnect
   return (
     <>
       <div className="grid grid-cols-6">
@@ -36,25 +37,29 @@ export const AuthAccount = ({
             <div>{children}</div>
           </div>
         </div>
+        {showButton && (
+          <FButton
+            size="small"
+            kind={connected ? 'secondary' : 'primary'}
+            className="hidden sm:block w-full h-[48px]"
+            onClick={!connected ? () => onConnect?.() : () => {}}
+            disabled={connected}
+          >
+            {connected ? 'Connected' : 'Connect'}
+          </FButton>
+        )}
+      </div>
+      {showButton && (
         <FButton
           size="small"
           kind={connected ? 'secondary' : 'primary'}
-          className="hidden sm:block w-full h-[48px]"
-          onClick={!connected ? () => onConnect() : () => {}}
+          className="visible sm:hidden w-full h-[48px] mt-2"
+          onClick={!connected ? () => onConnect?.() : () => {}}
           disabled={connected}
         >
           {connected ? 'Connected' : 'Connect'}
         </FButton>
-      </div>
-      <FButton
-        size="small"
-        kind={connected ? 'secondary' : 'primary'}
-        className="visible sm:hidden w-full h-[48px] mt-2"
-        onClick={!connected ? () => onConnect() : () => {}}
-        disabled={connected}
-      >
-        {connected ? 'Connected' : 'Connect'}
-      </FButton>
+      )}
     </>
   )
 }

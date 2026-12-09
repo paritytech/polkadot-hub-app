@@ -1,3 +1,4 @@
+import crypto from 'crypto'
 import { FastifyInstance } from 'fastify'
 import { u8aToHex } from '@polkadot/util'
 import { decodeAddress, signatureVerify } from '@polkadot/util-crypto'
@@ -47,18 +48,56 @@ export const getUserByProvider = async (provider: string, address: string) =>
     }
   )
 
-export const isValidSignature = (address: string, signature: string) => {
+const SIGN_IN_MESSAGE_TTL = 5 * 60 * 1000
+
+const getSignInCode = (text: string) => {
+  if (!config.jwtSecret || !config.authMessageToSign) {
+    throw new Error('Set JWT_SECRET and AUTH_MESSAGE_TO_SIGN in the .env file')
+  }
+  return crypto
+    .createHmac('sha256', config.jwtSecret)
+    .update(text)
+    .digest('hex')
+}
+
+export const createSignInMessage = (): string => {
+  const issuedAt = new Date().toISOString()
+  const text = `${config.authMessageToSign}\nIssued at: ${issuedAt}`
+  return `${text}\nCode: ${getSignInCode(text)}`
+}
+
+export const isValidSignature = (
+  address: string,
+  signature: string,
+  message: string
+) => {
   try {
-    const publicKey = decodeAddress(address)
-    const hexPublicKey = u8aToHex(publicKey)
-    if (!config.authMessageToSign) {
-      console.log(
-        'Make sure the Shared Message is set in the .env file, set value for AUTH_MESSAGE_TO_SIGN'
-      )
+    if (typeof message !== 'string') {
       return false
     }
-    return signatureVerify(config.authMessageToSign, signature, hexPublicKey)
-      .isValid
+    const codeIndex = message.lastIndexOf('\nCode: ')
+    const text = message.slice(0, codeIndex)
+    const prefix = `${config.authMessageToSign}\nIssued at: `
+    if (codeIndex === -1 || !text.startsWith(prefix)) {
+      return false
+    }
+    const code = Buffer.from(message.slice(codeIndex + '\nCode: '.length))
+    const expectedCode = Buffer.from(getSignInCode(text))
+    if (
+      code.length !== expectedCode.length ||
+      !crypto.timingSafeEqual(code, expectedCode)
+    ) {
+      return false
+    }
+    const issuedAt = new Date(text.slice(prefix.length)).getTime()
+    if (
+      Number.isNaN(issuedAt) ||
+      Math.abs(Date.now() - issuedAt) > SIGN_IN_MESSAGE_TTL
+    ) {
+      return false
+    }
+    const publicKey = decodeAddress(address)
+    return signatureVerify(message, signature, u8aToHex(publicKey)).isValid
   } catch (e: any) {
     console.log(e.message)
     return false

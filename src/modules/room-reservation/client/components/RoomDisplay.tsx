@@ -25,7 +25,7 @@ const RoomDisplayPlaceholder: React.FC<{ display: RoomDisplayData }> = ({
     return `${config.appHost}/admin/room-reservation/device/${display.deviceId}`
   }, [display.deviceId])
   const qrCodeSrc = React.useMemo(() => {
-    const url = new URL(`http://api.qrserver.com/v1/create-qr-code/`)
+    const url = new URL(`https://api.qrserver.com/v1/create-qr-code/`)
     url.searchParams.append('data', deviceConfirmationLink)
     url.searchParams.append('size', '160x160')
     return url.toString()

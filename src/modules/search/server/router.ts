@@ -197,17 +197,18 @@ const userRouter: FastifyPluginCallback = async function (fastify, opts) {
                 select "userId" from (
                   select "userId", count (distinct "tagId") "tagsCount" from (
                     select "userId", "tagId" from user_tags
-                    where "tagId" in (${tagIds.map((x) => `'${x}'`).join(',')})
+                    where "tagId" in (:tagIds)
                   ) as q1
                   group by "userId"
                 ) as q2
-                where "tagsCount" = ${tagIds.length}
+                where "tagsCount" = :tagsCount
               ) as q3
               on users.id = q3."userId"
             `,
               {
                 model: fastify.db.User,
                 mapToModel: true,
+                replacements: { tagIds, tagsCount: tagIds.length },
               }
             )
           : []

@@ -157,7 +157,7 @@ export const StackedBarChart = <X extends string, Y extends string>(
     yAxisGroup.selectAll('text').attr('fill', '#888')
   }, [data, props])
 
-  useExternalScript('https://cdn.jsdelivr.net/npm/d3@7', render)
+  useExternalScript('/js/d3.min.js', render)
   useResizeObserver(ref, render)
 
   return (

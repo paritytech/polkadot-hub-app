@@ -19,7 +19,7 @@ import {
   useUnlinkAccount,
   useUpdateLinkedAccounts,
 } from '../queries'
-import { sign, verify } from '#client/utils/polkadot'
+import { sign } from '#client/utils/polkadot'
 import { AuthAccountsLinkModal } from './AuthAccountsLinkModal'
 import { AuthAccount } from './AuthAccount'
 import { AuthAddressPair, AuthExtension } from '#shared/types'
@@ -27,7 +27,10 @@ import config from '#client/config'
 import { DeleteUserModal } from './DeleteUserModal'
 import dayjs from 'dayjs'
 import { DATE_FORMAT_DAY_NAME } from '#client/constants'
-import { getWallets } from '#client/components/auth/helper'
+import {
+  getWallets,
+  PENDING_WALLET_LINK_KEY,
+} from '#client/components/auth/helper'
 import { formatName } from '#modules/users/shared-helpers'
 
 export const MySettings: React.FC = () => {
@@ -82,6 +85,16 @@ export const MySettings: React.FC = () => {
     }
   }, [me])
 
+  useEffect(() => {
+    if (!me) return
+    const pending = sessionStorage.getItem(PENDING_WALLET_LINK_KEY)
+    if (!pending) return
+    sessionStorage.removeItem(PENDING_WALLET_LINK_KEY)
+    try {
+      updateLinked(JSON.parse(pending))
+    } catch {}
+  }, [me])
+
   const authenticateWithPolkadot = async () => {
     setLoading(true)
     setShowModal(true)
@@ -108,11 +121,6 @@ export const MySettings: React.FC = () => {
         title="Gmail"
         subtitle="Easily login using your Gmail account."
         connected={!!me?.email}
-        onConnect={() => {
-          const url = new URL(`http://127.0.0.1:3000/auth/google/login`)
-          url.searchParams.append('callbackPath', '/settings')
-          window.location.href = url.toString()
-        }}
       >
         {me?.email && (
           <P textType="additional" className="text-text-secondary mt-0">
@@ -204,25 +212,18 @@ export const MySettings: React.FC = () => {
                 return
               }
               setLoading(true)
-              const signature = await sign(
+              const signed = await sign(
                 selectedAccount.address,
                 selectedAccount.wallet.signer
               )
-              if (signature) {
-                const isSignatureValid = verify(
-                  selectedAccount.address,
-                  signature
-                )
-                if (isSignatureValid) {
-                  setShowModal(false)
-                  updateLinked({
-                    address: selectedAccount?.address,
-                    name: selectedAccount?.name,
-                    extensionName: selectedAccount?.source,
-                  })
-                } else {
-                  showNotification('error while linking account', 'error')
-                }
+              if (signed) {
+                setShowModal(false)
+                updateLinked({
+                  address: selectedAccount?.address,
+                  name: selectedAccount?.name,
+                  extensionName: selectedAccount?.source,
+                  ...signed,
+                })
               }
             } catch (e: any) {
               if (e?.message === 'Cancelled') {

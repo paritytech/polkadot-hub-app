@@ -16,8 +16,10 @@ import {
   isWalletConnect,
   getAccountsByType,
   getWallets,
+  PENDING_WALLET_LINK_KEY,
 } from './helper'
-import { sign, verify } from '#client/utils/polkadot'
+import { sign } from '#client/utils/polkadot'
+import { safeCallbackPath } from '#shared/utils'
 import { AuthStepsComponent } from './steps'
 import { WarningModal } from './WarningModal'
 
@@ -34,7 +36,10 @@ export const PolkadotProvider: React.FC = () => {
   const [accounts, setAccounts] = useState<Array<ExtensionAccount>>([])
   const [selectedAddress, setSelectedAddress] = useState('')
   const [isValidSignature, setIsValidSignature] = useState(false)
-  const [userSignature, setUserSignature] = useState<string | null>(null)
+  const [userSignature, setUserSignature] = useState<{
+    signature: string
+    message: string
+  } | null>(null)
   const [step, setStep] = useState(AuthSteps.Connecting)
 
   const [showModal, setShowModal] = useState<any>(false)
@@ -59,27 +64,15 @@ export const PolkadotProvider: React.FC = () => {
 
   const callbackPath = useMemo(() => {
     const currentUrl = new URL(document.location.href)
-    return currentUrl.searchParams.get('callbackPath')
+    const value = currentUrl.searchParams.get('callbackPath')
+    return value ? safeCallbackPath(value, window.location.origin) : null
   }, [document.location.href])
 
   const googleUrl = useMemo(() => {
     const url = new URL(providerUrls.google)
     url.searchParams.append('callbackPath', '/settings')
-    if (selectedAccount) {
-      url.searchParams.append(
-        'account',
-        JSON.stringify({
-          address: selectedAccount?.address,
-          name: selectedAccount?.name,
-          source: selectedAccount?.source,
-        })
-      )
-    }
-    if (userSignature) {
-      url.searchParams.append('signature', userSignature)
-    }
     return url.toString()
-  }, [selectedAccount, userSignature])
+  }, [])
 
   const polkadotUrl = (path: string) =>
     new URL(`${config.appHost}/auth/polkadot/${path}`).toString()
@@ -128,7 +121,7 @@ export const PolkadotProvider: React.FC = () => {
     }
   }, [isValidSignature, step])
 
-  const loginUser = async (signature: string) => {
+  const loginUser = async (signed: { signature: string; message: string }) => {
     try {
       if (!selectedAccount) {
         throw new Error('No account has been selected for login.')
@@ -140,7 +133,7 @@ export const PolkadotProvider: React.FC = () => {
       }
       const { data: response } = await api.post(`${polkadotUrl('users')}`, {
         selectedAccount: account,
-        signature,
+        ...signed,
       })
       if (!response.userRegistered) {
         setLoading(false)
@@ -150,7 +143,7 @@ export const PolkadotProvider: React.FC = () => {
       try {
         await api.post(`${polkadotUrl('login')}`, {
           selectedAccount: account,
-          signature,
+          ...signed,
         })
       } catch (e) {
         console.log(e)
@@ -182,7 +175,7 @@ export const PolkadotProvider: React.FC = () => {
           name: selectedAccount?.name,
           source: selectedAccount?.source,
         },
-        signature: userSignature,
+        ...userSignature,
       })
       setIsValidSignature(true)
       setStep(AuthSteps.BasicSetting)
@@ -210,18 +203,13 @@ export const PolkadotProvider: React.FC = () => {
         setTimeout(() => setShowTryAgain(true), 15000)
       }
       setLoading(true)
-      const signature = await sign(
+      const signed = await sign(
         selectedAccount.address,
         selectedAccount.wallet.signer
       )
-      if (signature) {
-        setUserSignature(signature)
-        const isSignatureValid = verify(selectedAccount.address, signature)
-        if (isSignatureValid) {
-          await loginUser(signature)
-        } else {
-          setIsValidSignature(false)
-        }
+      if (signed) {
+        setUserSignature(signed)
+        await loginUser(signed)
       }
     } catch (e: any) {
       if (e?.message === 'Cancelled') {
@@ -296,7 +284,18 @@ export const PolkadotProvider: React.FC = () => {
         return AuthStepsComponent.Warning({
           selectedAddress,
           onCreateNew: () => createUser(),
-          onLink: () => (window.location.href = googleUrl),
+          onLink: () => {
+            sessionStorage.setItem(
+              PENDING_WALLET_LINK_KEY,
+              JSON.stringify({
+                address: selectedAccount?.address,
+                name: selectedAccount?.name,
+                extensionName: selectedAccount?.source,
+                ...userSignature,
+              })
+            )
+            window.location.href = googleUrl
+          },
         })
 
       case AuthSteps.BasicSetting:

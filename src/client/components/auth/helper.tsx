@@ -25,6 +25,8 @@ export const providerUrls: Record<string, string> = {
   polkadot: `${config.appHost}/polkadot`,
 }
 
+export const PENDING_WALLET_LINK_KEY = 'pendingWalletLink'
+
 export const Errors = {
   NoExtensionError: 'No extension is enabled',
   NoAccountsError: 'No accounts added',

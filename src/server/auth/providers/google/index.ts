@@ -1,13 +1,11 @@
 import axios from 'axios'
+import crypto from 'crypto'
 import { FastifyPluginCallback, FastifyInstance, FastifyRequest } from 'fastify'
 import fastifyOauthPlugin from '@fastify/oauth2'
 import config from '#server/config'
 import { appConfig } from '#server/app-config'
-import {
-  getStateParamsFromQuery,
-  linkPolkadotAccountToExistingUser,
-} from './helper'
 import { GoogleParsedStateQueryParam } from '#server/types'
+import { safeCallbackPath } from '#shared/utils'
 import { getSession } from '../helper'
 
 export const plugin: FastifyPluginCallback = async (
@@ -26,20 +24,28 @@ export const plugin: FastifyPluginCallback = async (
     startRedirectPath: '/login',
     callbackUri: `${config.appHost}/auth/google/callback`,
     generateStateFunction: (
-      req: FastifyRequest<{
-        Querystring: { callbackPath?: string; account?: string }
-      }>
+      req: FastifyRequest<{ Querystring: { callbackPath?: string } }>
     ) => {
-      let params: GoogleParsedStateQueryParam = getStateParamsFromQuery(
-        req.query
-      )
-      if (!!params) {
-        const state = JSON.stringify(params)
-        return state
+      const state: GoogleParsedStateQueryParam = {
+        nonce: crypto.randomBytes(16).toString('base64url'),
+        callbackPath: req.query.callbackPath ?? null,
       }
-      return null
+      return JSON.stringify(state)
     },
-    checkStateFunction: (state: string, cb: (err?: Error) => void) => cb(),
+    checkStateFunction: (
+      req: FastifyRequest<{ Querystring: { state?: string } }>,
+      callback: (err?: Error) => void
+    ) => {
+      const state = req.query.state
+      if (
+        typeof state === 'string' &&
+        state &&
+        state === req.cookies['oauth2-redirect-state']
+      ) {
+        return callback()
+      }
+      callback(new Error('Invalid state'))
+    },
   })
 
   fastify.get(
@@ -49,8 +55,15 @@ export const plugin: FastifyPluginCallback = async (
         return reply.code(500).send('Misconfigured')
       }
 
-      const oauthToken =
-        await fastify.googleOAuth2.getAccessTokenFromAuthorizationCodeFlow(req)
+      let oauthToken
+      try {
+        oauthToken =
+          await fastify.googleOAuth2.getAccessTokenFromAuthorizationCodeFlow(
+            req
+          )
+      } catch {
+        return reply.throw.accessDenied()
+      }
       const data = await axios
         .get(`https://www.googleapis.com/oauth2/v2/userinfo`, {
           headers: { Authorization: 'Bearer ' + oauthToken.token.access_token },
@@ -92,14 +105,10 @@ export const plugin: FastifyPluginCallback = async (
         if (state) {
           parsedState = JSON.parse(state)
           if (parsedState) {
-            callbackPath = parsedState.callbackPath
-            if (parsedState && parsedState.account) {
-              await linkPolkadotAccountToExistingUser(
-                parsedState,
-                user,
-                fastify
-              )
-            }
+            callbackPath = safeCallbackPath(
+              parsedState.callbackPath,
+              config.appHost
+            )
           }
         }
       } catch (e: any) {

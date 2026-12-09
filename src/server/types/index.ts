@@ -61,10 +61,10 @@ export type CronJob = {
 
 export type ModuleCronJobsFactory = (ctx: CronJobContext) => CronJob[]
 
-export type GoogleParsedStateQueryParam = Record<
-  'callbackPath' | 'account' | 'signature',
-  string | null
->
+export type GoogleParsedStateQueryParam = {
+  nonce: string
+  callbackPath: string | null
+}
 
 export type SafeResponse<T = undefined> = T extends undefined
   ? { success: true } | { success: false; error: Error }

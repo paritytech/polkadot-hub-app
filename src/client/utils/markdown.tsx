@@ -1,3 +1,4 @@
+import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 
 marked.setOptions({
@@ -58,8 +59,14 @@ marked.use({
   },
 })
 
+const SANITIZE_OPTIONS = {
+  ADD_ATTR: ['target'],
+  FORBID_TAGS: ['style'],
+  FORBID_ATTR: ['style'],
+}
+
 export const renderMarkdown = (markdownString: string): string =>
-  marked.parse(markdownString)
+  DOMPurify.sanitize(marked.parse(markdownString), SANITIZE_OPTIONS)
 
 export const renderInlineMarkdown = (markdownString: string): string =>
-  marked.parseInline(markdownString)
+  DOMPurify.sanitize(marked.parseInline(markdownString), SANITIZE_OPTIONS)
