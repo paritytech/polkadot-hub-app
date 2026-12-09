@@ -12,7 +12,7 @@ export const jobFactory = (): CronJob => {
         const today = dayjs().format('YYYY-MM-DD')
         const users = await ctx.models.User.findAllActive({
           where: {
-            scheduledToDelete: today,
+            scheduledToDelete: { [Op.lte]: today },
           },
         })
         if (!users.length) {
