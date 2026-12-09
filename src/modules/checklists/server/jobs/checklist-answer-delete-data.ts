@@ -27,7 +27,7 @@ export const jobFactory = (): CronJob => {
           })
 
           ctx.log.info(
-            `${JobName}: Removed ChecklistAnswer for user ${user.fullName} (id: ${user.id}).`
+            `${JobName}: Removed ChecklistAnswer for user ${user.id}.`
           )
         }
       } catch (e) {

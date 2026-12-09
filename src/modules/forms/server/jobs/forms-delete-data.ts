@@ -26,7 +26,7 @@ export const jobFactory = (): CronJob => {
             where: { userId: user.id },
           })
           ctx.log.info(
-            `${JobName}: Removed FormSubmissions for user ${user.fullName} (id: ${user.id}).`
+            `${JobName}: Removed FormSubmissions for user ${user.id}.`
           )
         }
       } catch (e) {

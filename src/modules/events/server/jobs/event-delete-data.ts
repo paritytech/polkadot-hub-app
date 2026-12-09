@@ -45,7 +45,7 @@ export const cronJob: CronJob = {
           >
         if (futureEventApplications.length) {
           ctx.log.info(
-            `${JobName}: User ${user.id} ${user.fullName} has ${futureEventApplications.length} future event applications. `
+            `${JobName}: User ${user.id} has ${futureEventApplications.length} future event applications. `
           )
 
           // Notifications for the users who are responsible for the event
@@ -85,7 +85,7 @@ export const cronJob: CronJob = {
                     })
                   } catch (err) {
                     ctx.log.error(
-                      `${JobName}: Can't send event application deleted email notification for ${responsibleUser.email}`
+                      `${JobName}: Can't send event application deleted email notification for user ${responsibleUser.id}`
                     )
                   }
                 }

@@ -35,9 +35,7 @@ export const jobFactory = (): CronJob => {
               ],
             },
           })
-          ctx.log.info(
-            `${JobName}: Removed future Visit for user ${user.fullName} (id: ${user.id}).`
-          )
+          ctx.log.info(`${JobName}: Removed future Visit for user ${user.id}.`)
         }
       } catch (e) {
         ctx.log.error(JSON.stringify(e))

@@ -22,7 +22,7 @@ export const jobFactory = (): CronJob => {
             where: { userId: user.id },
           })
           ctx.log.info(
-            `${JobName}: Removed ProfileQuestionAnswer for user ${user.fullName} (id: ${user.id}).`
+            `${JobName}: Removed ProfileQuestionAnswer for user ${user.id}.`
           )
         }
       } catch (e) {
