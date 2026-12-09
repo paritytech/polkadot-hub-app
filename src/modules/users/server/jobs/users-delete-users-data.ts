@@ -28,6 +28,7 @@ export const jobFactory = (): CronJob => {
           )
           await user.anonymize()
           await ctx.models.UserTag.destroy({ where: { userId: user.id } })
+          await ctx.models.Session.destroy({ where: { userId: user.id } })
         }
       } catch (e) {
         ctx.log.error(JSON.stringify(e))

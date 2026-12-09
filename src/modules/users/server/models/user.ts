@@ -16,6 +16,7 @@ import {
   AuthProvider,
   AuthAddressPair,
   AuthExtension,
+  AuthIds,
 } from '../../types'
 import { Tag } from './tag'
 import { appConfig } from '#server/app-config'
@@ -191,7 +192,8 @@ export class User
       city: null,
       bio: null,
       externalIds: { matrixRoomId: null },
-      authIds: undefined,
+      contacts: {},
+      authIds: {} as AuthIds,
       geodata: null,
       isInitialised: false,
       defaultLocation: null,
