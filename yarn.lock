@@ -2683,9 +2683,9 @@ fast-content-type-parse@^1.0.0:
   integrity sha512-Xbc4XcysUXcsP5aHUU7Nq3OwvHq97C+WnbkeIefpeYLX+ryzFJlU6OStFJhs6Ol0LkUGpcK+wL0JwfM+FCU5IA==
 
 fast-copy@^2.1.1:
-  version "2.1.7"
-  resolved "https://registry.npmjs.org/fast-copy/-/fast-copy-2.1.7.tgz"
-  integrity sha512-ozrGwyuCTAy7YgFCua8rmqmytECYk/JYAMXcswOcm0qvGoE3tPb7ivBeIHTOK2DiapBhDZgacIhzhQIKU5TCfA==
+  version "2.2.0"
+  resolved "https://registry.yarnpkg.com/fast-copy/-/fast-copy-2.2.0.tgz#702ffefa69c44415010b94a950b8297e1e4623df"
+  integrity sha512-+T1bBiRiRGn7aKFqD0FEebYEzYgqK/uOlKCy2stsAgqSRI4T7nxmoTd1i8XmaGXp9B47yYXvx+V65yoz3DFAUw==
 
 fast-decode-uri-component@^1.0.1:
   version "1.0.1"
