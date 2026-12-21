@@ -65,7 +65,7 @@
     "nanostores": "^0.9.3",
     "node-cron": "^3.0.2",
     "nodemailer": "^6.9.9",
-    "papaparse": "^5.4.1",
+    "papaparse": "^5.7.1",
     "pg": "^8.7.3",
     "pg-hstore": "^2.3.4",
     "pino": "^8.16.1",
