@@ -51,7 +51,7 @@
     "@types/mapbox-gl": "^2.7.10",
     "@walletconnect/modal": "^2.6.2",
     "@walletconnect/sign-client": "^2.11.2",
-    "axios": "^1.6.0",
+    "axios": "^1.22.0",
     "bottleneck": "^2.19.5",
     "dayjs": "^1.11.5",
     "dompurify": "3.5.1",
